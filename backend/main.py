@@ -6,6 +6,7 @@ from torchvision import transforms, models
 from PIL import Image
 from groq import Groq
 import io, json, requests
+import numpy as np
 
 # =====================================================
 # FASTAPI APP
@@ -26,7 +27,6 @@ REMEDIES_PATH = r"K:\agri-ai\backend\remedies.json"
 with open(REMEDIES_PATH, "r") as f:
     remedies_data = json.load(f)
 
-
 # =====================================================
 # LOAD MODELS
 # =====================================================
@@ -41,7 +41,7 @@ with open(TOMATO_MAP_PATH, "r") as f:
 with open(BRINJAL_MAP_PATH, "r") as f:
     brinjal_map = json.load(f)
 
-# Tomato
+# Tomato model
 tomato_model = models.efficientnet_b0(weights=None)
 tomato_model.classifier[1] = torch.nn.Linear(
     tomato_model.classifier[1].in_features,
@@ -50,7 +50,7 @@ tomato_model.classifier[1] = torch.nn.Linear(
 tomato_model.load_state_dict(torch.load(TOMATO_MODEL_PATH, map_location="cpu"))
 tomato_model.eval()
 
-# Brinjal
+# Brinjal model
 brinjal_model = models.efficientnet_b0(weights=None)
 brinjal_model.classifier[1] = torch.nn.Linear(
     brinjal_model.classifier[1].in_features,
@@ -58,7 +58,6 @@ brinjal_model.classifier[1] = torch.nn.Linear(
 )
 brinjal_model.load_state_dict(torch.load(BRINJAL_MODEL_PATH, map_location="cpu"))
 brinjal_model.eval()
-
 
 # =====================================================
 # IMAGE TRANSFORM
@@ -71,9 +70,26 @@ transform = transforms.Compose([
 ])
 
 # =====================================================
-# RUN MODEL FUNCTION
+# LEAF VALIDATION (NO OPENCV)
 # =====================================================
-def run_model(image, model, mapping, plant_name):
+def is_leaf_image(image: Image.Image):
+    img = image.resize((224, 224))
+    arr = np.array(img)
+
+    r = arr[:, :, 0]
+    g = arr[:, :, 1]
+    b = arr[:, :, 2]
+
+    # GREEN dominance check
+    green_mask = (g > r) & (g > b)
+    green_ratio = np.sum(green_mask) / (224 * 224)
+
+    return green_ratio >= 0.20   # atleast 20% green means leaf-like image
+
+# =====================================================
+# STRICT MODEL (Reject if not tomato/brinjal)
+# =====================================================
+def run_model_strict(image, model, mapping, plant_name):
     x = transform(image).unsqueeze(0)
 
     with torch.no_grad():
@@ -82,45 +98,30 @@ def run_model(image, model, mapping, plant_name):
         conf, label = torch.max(prob, dim=0)
 
     confidence = float(conf.item())
+
+    # STRICT: CONFIDENCE MUST BE >= 0.90
+    if confidence < 0.90:
+        return None  # reject as wrong crop
+
     idx = label.item()
-
-    if confidence < 0.70:
-        return {
-            "plant": "Not a leaf",
-            "disease": "No disease",
-            "confidence": confidence,
-            "severity": "None",
-            "description": "🚫 No leaf detected. Please upload a clear leaf image.",
-            "symptoms": [],
-            "remedies": {"natural": [], "chemical": []},
-            "prevention": []
-        }
-
     disease_key = mapping[str(idx)]
     disease_clean = disease_key.replace("_", " ").capitalize()
 
     data = remedies_data.get(
         disease_key,
         {
-            "symptoms": ["No data available"],
-            "natural": ["No data available"],
-            "chemical": ["No data available"],
-            "prevention": ["No data available"]
+            "symptoms": [],
+            "natural": [],
+            "chemical": [],
+            "prevention": []
         }
     )
-
-    if confidence > 0.9:
-        severity = "High"
-    elif confidence > 0.7:
-        severity = "Medium"
-    else:
-        severity = "Low"
 
     return {
         "plant": plant_name,
         "disease": disease_clean,
         "confidence": confidence,
-        "severity": severity,
+        "severity": "High",
         "description": f"{disease_clean} detected on {plant_name}.",
         "symptoms": data["symptoms"],
         "remedies": {
@@ -130,13 +131,11 @@ def run_model(image, model, mapping, plant_name):
         "prevention": data["prevention"]
     }
 
-
 # =====================================================
-# GROQ CLIENT
+# GROQ CLIENT (Chatbot)
 # =====================================================
 GROQ_API_KEY = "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"
 client = Groq(api_key=GROQ_API_KEY)
-
 
 # =====================================================
 # CHATBOT (with weather detection)
@@ -149,11 +148,9 @@ async def chatbot(data: dict = Body(...)):
     if not prompt:
         return {"error": "Prompt cannot be empty"}
 
-    # 🔍 Weather keyword detection
-    weather_keywords = [
-        "weather", "temperature", "rain", "humidity", "climate",
-        "forecast", "sunrise", "sunset", "wind", "uv"
-    ]
+    # Check for weather keywords
+    weather_keywords = ["weather", "temperature", "rain", "humidity", "climate",
+                        "forecast", "sunrise", "sunset", "wind", "uv"]
 
     if any(w in prompt for w in weather_keywords):
 
@@ -168,43 +165,31 @@ async def chatbot(data: dict = Body(...)):
             city = "Chennai"
 
         try:
-            # ⚡ FIXED: Call weather function directly — no HTTP self-call
             weather_data = await get_weather(city=city)
-            weather_data = jsonable_encoder(weather_data)
-
             return {
                 "reply": f"🌤️ Weather report for {city}",
-                "weather": weather_data
+                "weather": jsonable_encoder(weather_data)
             }
-
         except Exception as e:
             return {"reply": "❌ Failed to fetch weather", "error": str(e)}
 
-    # 🧠 Normal AI Chatbot Answer
+    # Otherwise normal chatbot response
     try:
         res = client.chat.completions.create(
             model="llama-3.1-8b-instant",
             messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "You are AgriBot — a smart agriculture AI assistant. "
-                        "Always give short, clear, helpful farming advice."
-                    )
-                },
+                {"role": "system",
+                 "content": "You are AgriBot — a smart agriculture AI assistant."},
                 {"role": "user", "content": prompt_raw}
             ],
             temperature=0.4,
             max_tokens=500
         )
 
-        answer = res.choices[0].message.content
-
-        return {"reply": answer, "weather": None}
+        return {"reply": res.choices[0].message.content, "weather": None}
 
     except Exception as e:
         return {"error": str(e)}
-
 
 # =====================================================
 # WEATHER API
@@ -212,8 +197,6 @@ async def chatbot(data: dict = Body(...)):
 @app.get("/weather")
 async def get_weather(lat: float = Query(None), lon: float = Query(None), city: str = Query(None)):
     try:
-
-        # If city given → geocode it
         if city:
             geo = requests.get(
                 f"https://geocoding-api.open-meteo.com/v1/search?name={city}"
@@ -224,9 +207,6 @@ async def get_weather(lat: float = Query(None), lon: float = Query(None), city: 
 
             lat = geo["results"][0]["latitude"]
             lon = geo["results"][0]["longitude"]
-
-        if lat is None or lon is None:
-            return {"error": "Provide city or coordinates"}
 
         url = (
             f"https://api.open-meteo.com/v1/forecast?"
@@ -247,19 +227,45 @@ async def get_weather(lat: float = Query(None), lon: float = Query(None), city: 
     except Exception as e:
         return {"error": str(e)}
 
-
 # =====================================================
 # MAIN AGRICULTURE AI DETECTION
 # =====================================================
 @app.post("/predict/agriculture")
 async def predict_agriculture(file: UploadFile = File(...)):
+
     img_bytes = await file.read()
     image = Image.open(io.BytesIO(img_bytes)).convert("RGB")
 
-    tomato_result = run_model(image, tomato_model, tomato_map, "Tomato")
-    brinjal_result = run_model(image, brinjal_model, brinjal_map, "Brinjal")
+    # 1️⃣ Check leaf
+    if not is_leaf_image(image):
+        return {
+            "plant": "Not a leaf",
+            "disease": "No disease",
+            "description": "🚫 This is not a leaf image. Upload Tomato or Brinjal leaf.",
+            "severity": "None",
+            "confidence": 0
+        }
 
-    if tomato_result["plant"] == "Not a leaf" and brinjal_result["plant"] == "Not a leaf":
+    # 2️⃣ Strict model detection
+    tomato_result = run_model_strict(image, tomato_model, tomato_map, "Tomato")
+    brinjal_result = run_model_strict(image, brinjal_model, brinjal_map, "Brinjal")
+
+    # 3️⃣ If both rejected → other plant leaf
+    if tomato_result is None and brinjal_result is None:
+        return {
+            "plant": "Unknown leaf",
+            "disease": "Not supported",
+            "description": "🌿 Leaf detected, but NOT Tomato or Brinjal.",
+            "severity": "None",
+            "confidence": 0
+        }
+
+    # 4️⃣ Return valid prediction
+    if tomato_result and not brinjal_result:
         return tomato_result
 
+    if brinjal_result and not tomato_result:
+        return brinjal_result
+
+    # If both valid → highest confidence
     return tomato_result if tomato_result["confidence"] > brinjal_result["confidence"] else brinjal_result
