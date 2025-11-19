@@ -1,0 +1,141 @@
+{
+  "Augmented Healthy Leaf": {
+    "symptoms": ["Leaves appear green, fresh, fully shaped", "No discoloration or spots"],
+    "natural": ["Maintain regular watering", "Ensure proper plant spacing"],
+    "chemical": [],
+    "prevention": ["Use disease-free seeds", "Apply organic compost monthly"]
+  },
+
+  "Augmented Insect Pest Disease": {
+    "symptoms": ["Holes in leaves", "Presence of insects or larvae", "Chewed leaf edges"],
+    "natural": ["Spray neem oil (10 ml/litre)", "Apply chilli–garlic extract", "Use soap solution (20 ml/litre)"],
+    "chemical": ["Lambda-cyhalothrin 1 ml/litre", "Cypermethrin 1 ml/litre"],
+    "prevention": ["Keep field weed-free", "Install pheromone traps", "Use light traps"]
+  },
+
+  "Augmented Leaf Spot Disease": {
+    "symptoms": ["Circular brown/black spots", "Yellow halo around spots", "Drying leaves"],
+    "natural": ["Neem oil spray (3 ml/litre)", "Buttermilk spray", "Garlic + ginger extract"],
+    "chemical": ["Mancozeb 2.5g/litre", "Chlorothalonil 2g/litre"],
+    "prevention": ["Avoid overhead watering", "Remove infected leaves", "Improve air circulation"]
+  },
+
+  "Augmented Mosaic Virus Disease": {
+    "symptoms": ["Yellow mosaic pattern", "Leaf curling", "Stunted growth"],
+    "natural": ["Neem oil 10 ml/litre", "Cow urine spray 10%", "Install yellow sticky traps"],
+    "chemical": ["Imidacloprid 0.5 ml/litre", "Thiamethoxam 0.5g/litre"],
+    "prevention": ["Control whiteflies", "Remove infected plants", "Use virus-free seedlings"]
+  },
+
+  "Augmented Small Leaf Disease": {
+    "symptoms": ["Abnormally small leaves", "Stunted growth", "Yellow leaf edges"],
+    "natural": ["Panchagavya spray (3%)", "Use compost to improve soil nutrition"],
+    "chemical": ["Zinc sulphate 2g/litre", "Micronutrient mixture"],
+    "prevention": ["Maintain soil fertility", "Ensure sunlight", "Avoid nutrient imbalance"]
+  },
+
+  "Augmented White Mold Disease": {
+    "symptoms": ["White fungal patches", "Wilting leaves", "Soft stems"],
+    "natural": ["Baking soda spray (5g/litre)", "Neem oil weekly"],
+    "chemical": ["Carbendazim 1g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid high moisture", "Remove infected leaves", "Improve airflow"]
+  },
+
+  "Augmented Wilt Disease": {
+    "symptoms": ["Sudden wilting", "Yellowing lower leaves", "Brown stem discoloration"],
+    "natural": ["Trichoderma bio-fungicide", "Neem cake in soil", "Ensure drainage"],
+    "chemical": ["Metalaxyl 2g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid waterlogging", "Use crop rotation", "Add organic manure"]
+  },
+
+  "tomato_bacterial_spot": {
+    "symptoms": ["Angular brown spots", "Water-soaked lesions", "Fruit scarring"],
+    "natural": ["Turmeric solution (10g/litre)", "Ginger–garlic extract"],
+    "chemical": ["Copper hydroxide 3g/litre", "Streptocycline 0.5g/litre"],
+    "prevention": ["Avoid overhead watering", "Sanitize tools", "Provide good spacing"]
+  },
+
+  "tomato_early_blight": {
+    "symptoms": ["Brown concentric rings", "Yellowing around spots", "Leaf drop"],
+    "natural": ["Neem oil 3 ml/litre", "Garlic extract 20 ml/litre", "Baking soda 5g/litre"],
+    "chemical": ["Mancozeb 2.5g/litre", "Chlorothalonil 2g/litre"],
+    "prevention": ["Avoid overhead irrigation", "Crop rotation", "Remove infected leaves"]
+  },
+
+  "tomato_fresh_leaf": {
+    "symptoms": ["Fresh green foliage", "No infections"],
+    "natural": ["Regular watering", "Organic fertilizer"],
+    "chemical": [],
+    "prevention": ["Certified seeds", "Proper spacing"]
+  },
+
+  "tomato_healthy": {
+    "symptoms": ["Green color", "No wilting", "Normal growth"],
+    "natural": ["Use compost every 20 days", "Drip irrigation"],
+    "chemical": [],
+    "prevention": ["Certified seeds", "Good sunlight"]
+  },
+
+  "tomato_late_blight": {
+    "symptoms": ["Large brown patches", "White fungus under leaf", "Rotten fruit"],
+    "natural": ["Milk spray 1:10", "Neem oil 5 ml/litre", "Hot water seed treatment"],
+    "chemical": ["Metalaxyl + Mancozeb 2g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid humidity", "Increase airflow", "Resistant varieties"]
+  },
+
+  "tomato_leaf_curl_virus": {
+    "symptoms": ["Leaf curling", "Stunted growth", "Yellow mosaic"],
+    "natural": ["Neem oil 10 ml/litre", "Yellow sticky traps", "Cow urine 10%"],
+    "chemical": ["Imidacloprid 0.5 ml/litre", "Thiamethoxam 0.5g/litre"],
+    "prevention": ["Control whiteflies", "Remove infected plants", "Virus-free seedlings"]
+  },
+
+  "tomato_leaf_mold": {
+    "symptoms": ["Yellow spots on upper leaf", "Olive green mold under leaf"],
+    "natural": ["Baking soda spray 5g/litre", "Good ventilation"],
+    "chemical": ["Chlorothalonil 2g/litre", "Copper fungicide"],
+    "prevention": ["Avoid humidity", "Improve airflow"]
+  },
+
+  "tomato_septoria_leaf_spot": {
+    "symptoms": ["Small grey spots", "Dark brown borders", "Leaves dry bottom-up"],
+    "natural": ["Neem oil weekly", "Remove infected leaves"],
+    "chemical": ["Chlorothalonil 2g/litre", "Copper fungicide"],
+    "prevention": ["Mulching", "Avoid wet leaves", "Yearly crop rotation"]
+  },
+
+  "tomato_spider_mites_two-spotted_spider_mite": {
+    "symptoms": ["Tiny yellow dots", "Webbing on leaves", "Bronzed leaves"],
+    "natural": ["Neem oil 10 ml/litre", "Soap spray 10 ml/litre"],
+    "chemical": ["Spiromesifen 1 ml/litre", "Propargite 2 ml/litre"],
+    "prevention": ["Avoid dusty conditions", "Keep field weed-free"]
+  },
+
+  "tomato_spotted_wilt": {
+    "symptoms": ["Bronzed young leaves", "Ring spots on leaves", "Wilting"],
+    "natural": ["Remove infected plants", "Use sticky traps"],
+    "chemical": ["Imidacloprid 0.5 ml/litre"],
+    "prevention": ["Control thrips", "Use reflective mulch"]
+  },
+
+  "tomato_target_spot": {
+    "symptoms": ["Bullseye target-like spots", "Yellow leaf edges"],
+    "natural": ["Neem oil spray", "Improve airflow"],
+    "chemical": ["Chlorothalonil 2g/litre"],
+    "prevention": ["Avoid moisture", "Remove infected leaves"]
+  },
+
+  "tomato_tomato_mosaic_virus": {
+    "symptoms": ["Mosaic pattern", "Leaf distortion", "Stunted plant"],
+    "natural": ["Neem oil spray", "Sanitize hands and tools"],
+    "chemical": [],
+    "prevention": ["Use resistant varieties", "Disinfect equipment"]
+  },
+
+  "tomato_tomato_yellow_leaf_curl_virus": {
+    "symptoms": ["Yellow curling leaves", "Stunted growth"],
+    "natural": ["Neem oil 10 ml/litre", "Yellow sticky traps"],
+    "chemical": ["Imidacloprid 0.5 ml/litre"],
+    "prevention": ["Control whiteflies", "Remove infected plants"]
+  }
+}
