@@ -137,5 +137,376 @@
     "natural": ["Neem oil 10 ml/litre", "Yellow sticky traps"],
     "chemical": ["Imidacloprid 0.5 ml/litre"],
     "prevention": ["Control whiteflies", "Remove infected plants"]
+  },
+   "banana_healthy": {
+    "symptoms": [
+      "Leaves are green and fully developed",
+      "No spots, streaks, or wilting",
+      "Normal upright growth"
+    ],
+    "natural": [
+      "Maintain regular watering",
+      "Apply organic compost every 20–30 days"
+    ],
+    "chemical": [],
+    "prevention": [
+      "Use disease-free suckers",
+      "Maintain proper spacing",
+      "Ensure good drainage"
+    ]
+  },
+
+   "banana_healthy": {
+    "symptoms": [
+      "Leaves are green and fully developed",
+      "No spots, streaks, or wilting",
+      "Normal upright growth"
+    ],
+    "natural": ["Maintain regular watering", "Apply organic compost every 20–30 days"],
+    "chemical": [],
+    "prevention": ["Use disease-free suckers", "Maintain proper spacing", "Ensure good drainage"]
+  },
+
+  "healthy": {
+    "symptoms": [
+      "Leaves are green and fully developed",
+      "No spots, streaks, or wilting",
+      "Normal upright growth"
+    ],
+    "natural": ["Maintain regular watering", "Apply organic compost every 20–30 days"],
+    "chemical": [],
+    "prevention": ["Use disease-free suckers", "Maintain proper spacing", "Ensure good drainage"]
+  },
+
+  "cordana": {
+    "symptoms": [
+      "Brown oval spots on the leaf",
+      "Yellow halo around lesions",
+      "Grey center in mature spots"
+    ],
+    "natural": ["Neem oil 5 ml/litre", "Garlic–ginger extract spray", "Remove infected leaves"],
+    "chemical": ["Carbendazim 1g/litre", "Mancozeb 2.5g/litre"],
+    "prevention": ["Improve airflow", "Avoid overhead irrigation", "Keep the field clean"]
+  },
+
+  "pestalotiopsis": {
+    "symptoms": [
+      "Dark brown spots with yellow ring",
+      "Rapid spreading in humid weather",
+      "Leaves become dry and brittle"
+    ],
+    "natural": ["Neem oil 5 ml/litre", "Buttermilk (fermented) spray", "Trichoderma application"],
+    "chemical": ["Chlorothalonil 2g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid excess moisture", "Remove infected leaves", "Maintain proper spacing"]
+  },
+
+  "sigatoka": {
+    "symptoms": [
+      "Small yellow streaks",
+      "Brown elongated spots",
+      "Leaf drying from edges inward"
+    ],
+    "natural": ["Neem oil 5 ml/litre", "Cow dung solution 5%", "Remove lower leaves for airflow"],
+    "chemical": ["Chlorothalonil 2g/litre", "Mancozeb 2.5g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid waterlogging", "Keep field ventilated", "Remove infected leaves regularly"]
+  },
+  "banana_healthy": {
+    "symptoms": ["Leaves are green and fully developed", "No spots, streaks, or wilting", "Normal upright growth"],
+    "natural": ["Maintain regular watering", "Apply organic compost every 20–30 days"],
+    "chemical": [],
+    "prevention": ["Use disease-free suckers", "Maintain proper spacing", "Ensure good drainage"]
+  },
+
+  "cordana": {
+    "symptoms": ["Brown oval spots on the leaf", "Yellow halo around lesions", "Grey center in mature spots"],
+    "natural": ["Neem oil 5 ml/litre", "Garlic–ginger extract spray", "Remove infected leaves"],
+    "chemical": ["Carbendazim 1g/litre", "Mancozeb 2.5g/litre"],
+    "prevention": ["Improve airflow", "Avoid overhead irrigation", "Keep the field clean"]
+  },
+
+  "pestalotiopsis": {
+    "symptoms": ["Dark brown spots with yellow ring", "Rapid spreading in humid weather", "Leaves become dry and brittle"],
+    "natural": ["Neem oil 5 ml/litre", "Buttermilk (fermented) spray", "Trichoderma application"],
+    "chemical": ["Chlorothalonil 2g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid excess moisture", "Remove infected leaves", "Maintain proper spacing"]
+  },
+
+  "sigatoka": {
+    "symptoms": ["Small yellow streaks", "Brown elongated spots", "Leaf drying from edges inward"],
+    "natural": ["Neem oil 5 ml/litre", "Cow dung solution 5%", "Remove lower leaves for airflow"],
+    "chemical": ["Chlorothalonil 2g/litre", "Mancozeb 2.5g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid waterlogging", "Keep field ventilated", "Remove infected leaves regularly"]
+  },
+
+   "Alternaria Leaf Spot": {
+    "symptoms": ["Brown circular lesions", "Yellow halo around spots", "Leaves dry and fall off"],
+    "natural": ["Neem oil 5 ml/litre", "Garlic–ginger extract spray"],
+    "chemical": ["Mancozeb 2.5g/litre", "Chlorothalonil 2g/litre"],
+    "prevention": ["Avoid overhead irrigation", "Remove infected leaves"]
+  },
+
+  "Cercospora Leaf Spot": {
+    "symptoms": ["Small brown spots", "Grey centers", "Lower leaves highly infected"],
+    "natural": ["Neem oil spray", "Buttermilk fermented spray"],
+    "chemical": ["Copper oxychloride 3g/litre", "Chlorothalonil 2g/litre"],
+    "prevention": ["Use clean seeds", "Remove infected leaves"]
+  },
+
+  "Downy Mildew": {
+    "symptoms": ["Yellow patches on upper leaf surface", "Purple/grey mold under leaf", "Leaf curling"],
+    "natural": ["Baking soda spray (5g/litre)", "Good ventilation"],
+    "chemical": ["Metalaxyl 2g/litre", "Copper oxychloride 3g/litre"],
+    "prevention": ["Avoid high humidity", "Maintain spacing"]
+  },
+
+  "Healthy": {
+    "symptoms": ["Green, fresh leaves", "No spots", "Healthy upright plant"],
+    "natural": ["Regular watering", "Organic manure"],
+    "chemical": [],
+    "prevention": ["Use disease-free seeds", "Maintain spacing"]
+  },
+
+  "Leaf curly virus": {
+    "symptoms": ["Leaves become curled", "Leaves shrink and twist", "Stunted growth"],
+    "natural": ["Neem oil 10 ml/litre", "Yellow sticky traps"],
+    "chemical": ["Imidacloprid 0.5 ml/litre"],
+    "prevention": ["Control whiteflies", "Use virus-free seeds"]
+  },
+
+  "Phyllosticta leaf spot": {
+    "symptoms": ["Irregular brown spots", "Black fungal dots inside spots", "Leaves may drop"],
+    "natural": ["Neem oil spray", "Garlic extract"],
+    "chemical": ["Carbendazim 1g/litre"],
+    "prevention": ["Sanitize tools", "Avoid waterlogging"]
+  },
+  "potato_early_blight": {
+    "symptoms": [
+      "Dark brown spots with concentric rings",
+      "Yellowing around leaf spots",
+      "Lower leaves dry and fall off first"
+    ],
+    "natural": [
+      "Neem oil 3 ml/litre weekly",
+      "Garlic extract spray (20 ml/litre)",
+      "Baking soda 5g/litre to slow fungal growth"
+    ],
+    "chemical": [
+      "Mancozeb 2.5g/litre",
+      "Chlorothalonil 2g/litre",
+      "Copper oxychloride 3g/litre"
+    ],
+    "prevention": [
+      "Avoid overhead irrigation",
+      "Remove infected leaves immediately",
+      "Follow proper crop rotation (2–3 years)",
+      "Maintain plant spacing for airflow"
+    ]
+  },
+
+  "potato_healthy": {
+    "symptoms": [
+      "Leaves green and fully developed",
+      "No spots or fungal patches",
+      "Normal upright growth"
+    ],
+    "natural": [
+      "Regular watering (drip recommended)",
+      "Apply organic compost or cow dung every 20–30 days"
+    ],
+    "chemical": [],
+    "prevention": [
+      "Use certified disease-free seed potatoes",
+      "Ensure proper spacing and sunlight",
+      "Good soil drainage to avoid fungal diseases"
+    ]
+  },
+
+  "potato_late_blight": {
+    "symptoms": [
+      "Large dark brown or black water-soaked patches",
+      "White fungal growth under leaf in humidity",
+      "Rapid wilting and leaf collapse"
+    ],
+    "natural": [
+      "Milk spray (1:10 dilution) every 5 days",
+      "Neem oil 5 ml/litre",
+      "Hot water seed treatment before planting"
+    ],
+    "chemical": [
+      "Metalaxyl + Mancozeb 2g/litre",
+      "Propineb 2g/litre",
+      "Copper oxychloride 3g/litre"
+    ],
+    "prevention": [
+      "Avoid wet conditions — maintain airflow",
+      "Remove and destroy infected plants",
+      "Use resistant varieties",
+      "Improve soil drainage to reduce humidity"
+    ]
+  },
+  "Anthracnose": {
+    "symptoms": [
+      "Small yellow water-soaked spots",
+      "Spots turn brown and develop black centers",
+      "Lesions appear on stems and fruits"
+    ],
+    "natural": [
+      "Neem oil 5 ml/litre",
+      "Garlic–ginger extract spray",
+      "Spray baking soda (5g/litre)"
+    ],
+    "chemical": [
+      "Chlorothalonil 2g/litre",
+      "Mancozeb 2.5g/litre"
+    ],
+    "prevention": [
+      "Avoid overhead irrigation",
+      "Use disease-free seeds",
+      "Improve field ventilation"
+    ]
+  },
+
+  "Bacterial Wilt": {
+    "symptoms": [
+      "Sudden wilting of leaves",
+      "Milky bacterial ooze from cut stem",
+      "Vines collapse quickly"
+    ],
+    "natural": [
+      "Use yellow sticky traps to reduce beetles",
+      "Neem oil 10 ml/litre",
+      "Cow urine spray (10%)"
+    ],
+    "chemical": [
+      "No direct chemical cure",
+      "Imidacloprid 0.5 ml/litre to control beetle vector"
+    ],
+    "prevention": [
+      "Control cucumber beetles",
+      "Remove infected plants immediately",
+      "Use resistant varieties"
+    ]
+  },
+
+  "Belly Rot": {
+    "symptoms": [
+      "Sunken soft rot on fruit underside",
+      "White fungal growth in humid conditions",
+      "Fruit becomes watery and collapses"
+    ],
+    "natural": [
+      "Use straw or mulch under fruits",
+      "Improve drainage",
+      "Avoid direct soil contact"
+    ],
+    "chemical": [
+      "Chlorothalonil 2g/litre",
+      "Copper oxychloride 3g/litre"
+    ],
+    "prevention": [
+      "Harvest fruits early",
+      "Keep soil dry at fruiting zone",
+      "Avoid excess irrigation"
+    ]
+  },
+
+  "Downy Mildew": {
+    "symptoms": [
+      "Yellow angular spots on leaf surface",
+      "Purple/grey mold on the underside",
+      "Leaves curl and dry"
+    ],
+    "natural": [
+      "Spray baking soda (5g/litre)",
+      "Neem oil weekly",
+      "Buttermilk fermented spray"
+    ],
+    "chemical": [
+      "Metalaxyl 2g/litre",
+      "Copper oxychloride 3g/litre"
+    ],
+    "prevention": [
+      "Avoid high humidity",
+      "Grow resistant varieties",
+      "Maintain plant spacing"
+    ]
+  },
+
+  "Fresh Cucumber": {
+    "symptoms": [
+      "Healthy green fruit",
+      "Firm texture",
+      "No fungal or bacterial spots"
+    ],
+    "natural": [
+      "Regular watering",
+      "Add organic compost every 20 days"
+    ],
+    "chemical": [],
+    "prevention": [
+      "Use certified seeds",
+      "Maintain proper sunlight"
+    ]
+  },
+
+  "Fresh Leaf": {
+    "symptoms": [
+      "Green and fully developed leaf",
+      "No spots, wilting or discoloration",
+      "Normal texture"
+    ],
+    "natural": [
+      "Maintain regular watering",
+      "Apply compost every 20–30 days"
+    ],
+    "chemical": [],
+    "prevention": [
+      "Maintain plant spacing",
+      "Use disease-free seedlings"
+    ]
+  },
+
+  "Gummy Stem Blight": {
+    "symptoms": [
+      "Dark brown spots on stems",
+      "Sticky gummy ooze",
+      "Leaf blight and stem cracking"
+    ],
+    "natural": [
+      "Neem oil 5 ml/litre",
+      "Garlic extract spray",
+      "Trichoderma soil application"
+    ],
+    "chemical": [
+      "Chlorothalonil 2g/litre",
+      "Mancozeb 2.5g/litre"
+    ],
+    "prevention": [
+      "Avoid wet foliage",
+      "Improve airflow",
+      "Remove infected plant parts"
+    ]
+  },
+
+  "Pythium Fruit Rot": {
+    "symptoms": [
+      "Soft watery lesions on fruits",
+      "White cottony fungal growth",
+      "Fruit collapses quickly"
+    ],
+    "natural": [
+      "Use dry straw mulch",
+      "Improve field drainage",
+      "Avoid excess watering"
+    ],
+    "chemical": [
+      "Metalaxyl 2g/litre",
+      "Copper oxychloride 3g/litre"
+    ],
+    "prevention": [
+      "Avoid waterlogging",
+      "Harvest fruits early",
+      "Keep fruits away from soil contact"
+    ]
   }
 }
