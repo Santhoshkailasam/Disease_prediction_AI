@@ -4,9 +4,12 @@ from fastapi.encoders import jsonable_encoder
 import torch
 from torchvision import transforms, models
 from PIL import Image, ImageFilter
-from groq import Groq
-import io, json, requests
+from groq import AsyncGroq
+import io, json
 import numpy as np
+import xgboost as xgb
+import joblib
+import httpx
 
 # =====================================================
 # FASTAPI APP
@@ -28,7 +31,7 @@ with open(REMEDIES_PATH, "r") as f:
     remedies_data = json.load(f)
 
 # =====================================================
-# LOAD MODELS & MAPPINGS
+# LOAD DISEASE MODELS & MAPPINGS
 # =====================================================
 paths = {
     "Tomato": [
@@ -70,6 +73,7 @@ def load_model(num_classes, path):
     m.eval()
     return m
 
+# Load all disease models
 for plant, (model_path, map_path) in paths.items():
     with open(map_path, "r") as f:
         maps_dict[plant] = json.load(f)
@@ -79,6 +83,33 @@ for plant, (model_path, map_path) in paths.items():
         model_path
     )
 
+# =====================================================
+# CROP RECOMMENDATION MODEL
+# =====================================================
+xgb_model = xgb.XGBClassifier()
+xgb_model.load_model(r"K:\agri-ai\backend\crop_xgb_model.json")
+
+crop_encoder = joblib.load(r"K:\agri-ai\backend\crop_encoder.pkl")
+
+@app.post("/predict/crop")
+async def crop_recommend(
+    N: float = Body(...),
+    P: float = Body(...),
+    K: float = Body(...),
+    temperature: float = Body(...),
+    humidity: float = Body(...),
+    ph: float = Body(...),
+    rainfall: float = Body(...)
+):
+    X = np.array([[N, P, K, temperature, humidity, ph, rainfall]])
+
+    crop_scaler = joblib.load(r"K:\agri-ai\backend\crop_scaler.pkl")
+    X_scaled = crop_scaler.transform(X)
+
+    pred = xgb_model.predict(X_scaled)[0]
+    crop = crop_encoder.inverse_transform([pred])[0]
+
+    return {"recommended_crop": crop}
 
 # =====================================================
 # TRANSFORM
@@ -93,7 +124,7 @@ transform = transforms.Compose([
 ])
 
 # =====================================================
-# LEAF DETECTOR (Simple + Accurate)
+# LEAF DETECTOR
 # =====================================================
 def is_leaf_image(image: Image.Image):
     img = image.resize((256, 256)).convert("RGB")
@@ -103,52 +134,38 @@ def is_leaf_image(image: Image.Image):
     g = arr[:, :, 1].astype(int)
     b = arr[:, :, 2].astype(int)
 
-    # 1) Green / yellow detection
     green_mask = (g > r + 15) & (g > b + 15)
     yellow_mask = (r > 120) & (g > 120) & (b < 80)
 
-    green_ratio = np.sum(green_mask) / (256*256)
-    yellow_ratio = np.sum(yellow_mask) / (256*256)
-    color_score = green_ratio + yellow_ratio
+    green_ratio = np.sum(green_mask) / (256 * 256)
+    yellow_ratio = np.sum(yellow_mask) / (256 * 256)
 
-    if color_score < 0.05:
+    if green_ratio + yellow_ratio < 0.05:
         return False
 
-    # 2) Edge density (veins)
     gray = (0.299*r + 0.587*g + 0.114*b).astype(np.uint8)
-    pil_gray = Image.fromarray(gray)
-    edge = pil_gray.filter(ImageFilter.FIND_EDGES)
-    edge_arr = np.array(edge)
+    edge = Image.fromarray(gray).filter(ImageFilter.FIND_EDGES)
+    edge_density = np.mean(np.array(edge) > 40)
 
-    edge_density = np.mean(edge_arr > 40)
     if edge_density < 0.02:
         return False
 
-    # 3) Irregular shape
-    mask = green_mask | yellow_mask
-    ys, xs = np.where(mask)
-
+    ys, xs = np.where(green_mask | yellow_mask)
     if len(xs) < 100:
         return False
 
-    xmin, xmax = xs.min(), xs.max()
-    ymin, ymax = ys.min(), ys.max()
+    w = xs.max() - xs.min()
+    h = ys.max() - ys.min()
 
-    w = xmax - xmin
-    h = ymax - ymin
-
-    aspect = w / (h + 1e-6)
-
-    if 0.9 < aspect < 1.1 and edge_density < 0.04:
+    if 0.9 < w/h < 1.1 and edge_density < 0.04:
         return False
 
     return True
 
 # =====================================================
-# STRICT MODEL PREDICTOR
+# DISEASE PREDICTOR
 # =====================================================
 def run_model_strict(image, model, mapping, plant_name):
-
     x = transform(image).unsqueeze(0)
 
     with torch.no_grad():
@@ -157,13 +174,11 @@ def run_model_strict(image, model, mapping, plant_name):
         conf, label = torch.max(prob, dim=0)
 
     conf = float(conf.item())
-
     if conf < 0.90:
         return None
 
     idx = int(label.item())
     disease_key = mapping.get(str(idx))
-
     if not disease_key:
         return None
 
@@ -187,13 +202,13 @@ def run_model_strict(image, model, mapping, plant_name):
     }
 
 # =====================================================
-# GROQ CLIENT
+# GROQ CLIENT (ASYNC)
 # =====================================================
 GROQ_API_KEY = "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"
-client = Groq(api_key=GROQ_API_KEY)
+client = AsyncGroq(api_key=GROQ_API_KEY)
 
 # =====================================================
-# CHATBOT
+# CHATBOT (ASYNC & FAST)
 # =====================================================
 @app.post("/chatbot")
 async def chatbot(data: dict = Body(...)):
@@ -207,83 +222,79 @@ async def chatbot(data: dict = Body(...)):
                      "climate", "forecast", "sunrise", "sunset", "wind", "uv"]
 
     if any(w in prompt for w in weather_words):
-
         city = None
         for w in prompt_raw.split():
-            if w and w[0].isupper() and w.isalpha():
+            if w[0].isupper() and w.isalpha():
                 city = w
                 break
         if not city:
             city = "Chennai"
 
         weather_data = await get_weather(city=city)
-
         return {
             "reply": f"🌤 Weather report for {city}",
             "weather": jsonable_encoder(weather_data)
         }
 
-    res = client.chat.completions.create(
+    res = await client.chat.completions.create(
         model="llama-3.1-8b-instant",
         messages=[
-            {"role": "system",
-             "content": "You are AgriBot — a helpful agriculture AI assistant."},
+            {"role": "system", "content": "You are AgriBot — a helpful agriculture AI assistant."},
             {"role": "user", "content": prompt_raw}
         ],
         temperature=0.4,
-        max_tokens=500
+        max_tokens=300
     )
 
     return {"reply": res.choices[0].message.content, "weather": None}
 
 # =====================================================
-# WEATHER API
+# WEATHER (ASYNC HTTPX)
 # =====================================================
 @app.get("/weather")
 async def get_weather(lat: float = Query(None), lon: float = Query(None), city: str = Query(None)):
-
     try:
-        if city:
-            geo = requests.get(
-                f"https://geocoding-api.open-meteo.com/v1/search?name={city}"
-            ).json()
+        async with httpx.AsyncClient() as client_http:
+            if city:
+                geo = (await client_http.get(
+                    f"https://geocoding-api.open-meteo.com/v1/search?name={city}"
+                )).json()
 
-            if "results" not in geo:
-                return {"error": "City not found"}
+                if "results" not in geo:
+                    return {"error": "City not found"}
 
-            lat = geo["results"][0]["latitude"]
-            lon = geo["results"][0]["longitude"]
+                lat = geo["results"][0]["latitude"]
+                lon = geo["results"][0]["longitude"]
 
-        if lat is None or lon is None:
-            return {"error": "Provide city or lat/lon"}
+            if lat is None or lon is None:
+                return {"error": "Provide city or lat/lon"}
 
-        url = (
-            f"https://api.open-meteo.com/v1/forecast?"
-            f"latitude={lat}&longitude={lon}&current_weather=true&"
-            f"daily=temperature_2m_max,temperature_2m_min,uv_index_max,"
-            f"sunrise,sunset,precipitation_probability_max,windspeed_10m_max,"
-            f"apparent_temperature_max,apparent_temperature_min,weathercode&timezone=auto"
-        )
+            url = (
+                f"https://api.open-meteo.com/v1/forecast?"
+                f"latitude={lat}&longitude={lon}&current_weather=true&"
+                f"daily=temperature_2m_max,temperature_2m_min,uv_index_max,"
+                f"sunrise,sunset,precipitation_probability_max,windspeed_10m_max,"
+                f"apparent_temperature_max,apparent_temperature_min,weathercode&timezone=auto"
+            )
 
-        data = requests.get(url).json()
+            data = (await client_http.get(url)).json()
 
-        return {
-            "location": {"lat": lat, "lon": lon, "name": city},
-            "current": data.get("current_weather", {}),
-            "forecast": data.get("daily", {})
-        }
+            return {
+                "location": {"lat": lat, "lon": lon, "name": city},
+                "current": data.get("current_weather", {}),
+                "forecast": data.get("daily", {})
+            }
 
     except Exception as e:
         return {"error": str(e)}
 
 # =====================================================
-# MAIN LEAF DETECTION + MODEL PREDICTION
+# MAIN DISEASE PREDICTION
 # =====================================================
 @app.post("/predict/agriculture")
 async def predict(file: UploadFile = File(...)):
     image = Image.open(io.BytesIO(await file.read())).convert("RGB")
 
-    # STEP 1 - Leaf check
     if not is_leaf_image(image):
         return {
             "plant": "Not a leaf",
@@ -293,7 +304,6 @@ async def predict(file: UploadFile = File(...)):
             "confidence": 0
         }
 
-    # STEP 2 - Run disease models
     results = []
     for plant, model in models_dict.items():
         r = run_model_strict(image, model, maps_dict[plant], plant)
