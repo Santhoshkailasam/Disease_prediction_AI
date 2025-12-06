@@ -210,6 +210,81 @@ client = AsyncGroq(api_key=GROQ_API_KEY)
 # =====================================================
 # CHATBOT (ASYNC & FAST)
 # =====================================================
+# =====================================================
+# VEGETABLE PRICE HELPERS
+# =====================================================
+
+async def get_prices_from_node(district: str, vegetable: str = None):
+    base_url = "http://192.168.0.183:5000/api/prices"   # ✅ your real node server IP
+
+    params = {"district": district}
+    if vegetable:
+        params["vegetable"] = vegetable
+
+    async with httpx.AsyncClient() as client_http:
+        res = await client_http.get(base_url, params=params)
+        return res.json()
+
+
+# =====================================================
+# UPDATED DISTRICT & VEGETABLE DETECTORS
+# =====================================================
+
+def extract_district(text: str):
+    districts = [
+        "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore",
+        "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram",
+        "Kanniyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai",
+        "Nagapattinam", "Namakkal", "Perambalur", "Pudukkottai",
+        "Ramanathapuram", "Ranipet", "Salem", "Sivagangai", "Tenkasi",
+        "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli",
+        "Tirunelveli", "Tirupattur", "Tiruppur", "Tiruvallur",
+        "Tiruvannamalai", "Tiruvarur", "Vellore", "Viluppuram",
+        "Virudhunagar"
+    ]
+
+    text = text.lower()
+
+    for d in districts:
+        if d.lower() in text:
+            return d
+
+    return None
+
+
+
+def extract_vegetable(text: str):
+    mapping = {
+        "tomato": ["tomato", "தக்காளி"],
+        "potato": ["potato", "உருளைக்கிழங்கு"],
+        "onion": ["onion", "வெங்காயம்"],
+        "brinjal": ["brinjal", "கத்திரிக்காய்"],
+        "carrot": ["carrot", "காரட்"],
+        "beans": ["beans", "பீன்ஸ்"],
+        "cabbage": ["cabbage", "முட்டைக்கோசு"],
+        "chilli": ["chilli", "மிளகாய்"],
+        "cucumber": ["cucumber", "வெள்ளரி"],
+        "ladies finger": ["ladies finger", "vendakkai", "வெண்டைக்காய்"],
+        "beetroot": ["beetroot", "பீட்ரூட்"],
+        "garlic": ["garlic", "பூண்டு"],
+        "ginger": ["ginger", "இஞ்சி"],
+        "banana": ["banana", "வாழை"],
+    }
+
+    text = text.lower()
+
+    for eng, keywords in mapping.items():
+        for k in keywords:
+            if k.lower() in text:
+                return eng
+
+    return None
+
+
+
+# =====================================================
+# UPDATED CHATBOT ROUTE
+# =====================================================
 @app.post("/chatbot")
 async def chatbot(data: dict = Body(...)):
     prompt_raw = data.get("prompt", "")
@@ -218,28 +293,112 @@ async def chatbot(data: dict = Body(...)):
     if not prompt:
         return {"error": "Prompt cannot be empty"}
 
-    weather_words = ["weather", "temperature", "rain", "humidity",
-                     "climate", "forecast", "sunrise", "sunset", "wind", "uv"]
+    # =====================================================
+    # WEATHER DETECTION
+    # =====================================================
+       # =====================================================
+    # WEATHER DETECTION
+    # =====================================================
+    weather_words = ["weather", "temperature", "rain", "humidity", "climate",
+                     "forecast", "sunrise", "sunset", "wind", "uv"]
 
     if any(w in prompt for w in weather_words):
+
+        TN_CITIES = [
+        "Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri",
+        "Dindigul","Erode","Kallakurichi","Kanchipuram","Kanniyakumari","Karur",
+        "Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakkal",
+        "Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivagangai",
+        "Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli",
+        "Tirunelveli","Tirupattur","Tiruppur","Tiruvallur","Tiruvannamalai",
+        "Tiruvarur","Vellore","Viluppuram","Virudhunagar"
+        ]
+
+        # detect city from prompt
         city = None
-        for w in prompt_raw.split():
-            if w[0].isupper() and w.isalpha():
-                city = w
+       # If user enters similar spelling like "kanyakumari"
+        for c in TN_CITIES:
+            if c.lower().replace("ni","na") in prompt.lower() or \
+                c.lower().replace("na","ni") in prompt.lower():
+                city = c
                 break
+
+
         if not city:
             city = "Chennai"
 
         weather_data = await get_weather(city=city)
+
         return {
             "reply": f"🌤 Weather report for {city}",
             "weather": jsonable_encoder(weather_data)
         }
 
+
+    # =====================================================
+    # VEGETABLE PRICE DETECTION
+    # =====================================================
+    if "rate" in prompt or "price" in prompt:
+        vegetable = extract_vegetable(prompt_raw)
+        district = extract_district(prompt_raw)
+
+        # fallback → from app → else Chennai
+        if not district:
+            district = data.get("locationDistrict", "Chennai")
+
+        # Fetch from your NodeJS scraper
+        price_data = await get_prices_from_node(district, vegetable)
+
+        # Validate
+        if "results" not in price_data or len(price_data["results"]) == 0:
+            return {"reply": f"No market data found for {district}.", "weather": None}
+
+        # ---------------------------
+        # SPECIFIC VEGETABLE REQUEST
+        # ---------------------------
+        if vegetable:
+            filtered = [
+                item for item in price_data["results"]
+                if vegetable.lower() in item["name"].lower()
+            ]
+
+            if filtered:
+                item = filtered[0]
+                return {
+                    "reply": (
+                        f"📊 {vegetable.capitalize()} price in {district}:\n"
+                        f"Wholesale: ₹{item['wholesalePrice']}\n"
+                        f"Retail: ₹{item['retailPrice']}"
+                    ),
+                    "weather": None
+                }
+
+            else:
+                return {
+                    "reply": f"❌ No price found for {vegetable} in {district}.",
+                    "weather": None
+                }
+
+        # ---------------------------
+        # FULL VEGETABLE LIST
+        # ---------------------------
+        reply_text = f"🥬 **Vegetable Market Rates – {district}**\n\n"
+
+        for item in price_data["results"]:
+            reply_text += (
+                f"{item['name']} → Wholesale: ₹{item['wholesalePrice']} | "
+                f"Retail: ₹{item['retailPrice']}\n"
+            )
+
+        return {"reply": reply_text, "weather": None}
+
+    # =====================================================
+    # DEFAULT AGRI CHATBOT (GROQ)
+    # =====================================================
     res = await client.chat.completions.create(
         model="llama-3.1-8b-instant",
         messages=[
-            {"role": "system", "content": "You are AgriBot — a helpful agriculture AI assistant."},
+            {"role": "system", "content": "You are AgriBot — a smart agriculture assistant."},
             {"role": "user", "content": prompt_raw}
         ],
         temperature=0.4,
@@ -247,6 +406,8 @@ async def chatbot(data: dict = Body(...)):
     )
 
     return {"reply": res.choices[0].message.content, "weather": None}
+
+
 
 # =====================================================
 # WEATHER (ASYNC HTTPX)
